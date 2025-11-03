@@ -6,8 +6,7 @@ def main():
     command=""
     while True:
         command = input_command()
-        if "exit" in command.lower():
-           sys.exit(0)
+        
         execute_cmd(command)
     # sys.stdout.flush()
 
@@ -25,6 +24,8 @@ def execute_cmd(command):
             print(f"{cmds[1]} is a shell builtin")
         else:
             sys.stdout.write(f"{command[5:]}: command not found\n")
+    elif cmds[0]=="exit":
+           sys.exit(0)
     else:
         sys.stdout.write(f"{command}: command not found\n")
 
