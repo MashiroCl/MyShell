@@ -6,8 +6,8 @@ def main():
     while True:
         command = input_command()
         if command.strip()=="exit":
-           sys.stdout.write(f"{command} 0\n") 
-           return 
+           # sys.stdout.write(f"0") 
+           return 0 
         execute_cmd(command)
     # sys.stdout.flush()
 
