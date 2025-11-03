@@ -1,6 +1,8 @@
 import sys
+import os
+import shutil
 
-supported_cmds=["echo", "exit", "type"]
+cmds_builtin=["echo", "exit", "type"]
 
 def main():
     command=""
@@ -20,15 +22,25 @@ def execute_cmd(command):
     if cmds[0]=="echo":
         print(f"{command[5:]}")
     elif cmds[0]=="type":
-        if cmds[1] in supported_cmds:
-            print(f"{cmds[1]} is a shell builtin")
-        else:
-            sys.stdout.write(f"{command[5:]}: not found\n")
+        cmd_type(cmds=cmds)
     elif cmds[0]=="exit":
            sys.exit(0)
     else:
         sys.stdout.write(f"{command}: command not found\n")
 
+
+def cmd_type(cmds):
+    if cmds[1] in cmds_builtin:
+        print(f"{cmds[1]} is a shell builtin")
+        return
+    else:
+        dirs = os.getenv("PATH", "").split(os.pathsep)
+        for dir in dirs:
+            p = os.path.join(dir, cmds[1])
+            if shutil.which(p):
+                print(f"{cmds[1]} is {p}")
+                return
+    sys.stdout.write(f"{cmds[1]}: not found\n")   
 
 if __name__ == "__main__":
     main()
