@@ -16,7 +16,12 @@ def input_command():
     return command
     
 def execute_cmd(command):
-    sys.stdout.write(f"{command}: command not found\n")
+    cmds = command.split()
+    if cmds[0]=="echo":
+        print(f"{command[4:]}")
+    else:
+        sys.stdout.write(f"{command}: command not found\n")
+
 
 if __name__ == "__main__":
     main()
