@@ -23,7 +23,7 @@ def execute_cmd(command):
         if cmds[1] in supported_cmds:
             print(f"{cmds[1]} is a shell builtin")
         else:
-            sys.stdout.write(f"{command[5:]}: command not found\n")
+            sys.stdout.write(f"{command[5:]}: not found\n")
     elif cmds[0]=="exit":
            sys.exit(0)
     else:
