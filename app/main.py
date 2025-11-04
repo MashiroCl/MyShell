@@ -1,6 +1,7 @@
 import sys
 import os
 import shutil
+import subprocess
 
 cmds_builtin=["echo", "exit", "type"]
 
@@ -22,25 +23,40 @@ def execute_cmd(command):
     if cmds[0]=="echo":
         print(f"{command[5:]}")
     elif cmds[0]=="type":
-        cmd_type(cmds=cmds)
+        cmd_type(cmd=cmds[1])
     elif cmds[0]=="exit":
            sys.exit(0)
-    else:
-        sys.stdout.write(f"{command}: command not found\n")
+    else: 
+        exe = search_executable(cmds[0])
+        if not exe:
+            sys.stdout.write(f"{command}: command not found\n")
+        else:
+            options = None if len(cmds)<2 else cmds[1:]
+            if options:
+                subprocess.run([exe]+options)
+            else:
+                subprocess.run([exe])
+
+            
+def search_executable(cmd)->str|None:
+    dirs = os.getenv("PATH", "").split(os.pathsep)
+    for dir in dirs:
+        p = os.path.join(dir, cmd)
+        if shutil.which(p):
+            return p
+    return None
 
 
-def cmd_type(cmds):
-    if cmds[1] in cmds_builtin:
-        print(f"{cmds[1]} is a shell builtin")
+def cmd_type(cmd):
+    if cmd in cmds_builtin:
+        print(f"{cmd} is a shell builtin")
         return
     else:
-        dirs = os.getenv("PATH", "").split(os.pathsep)
-        for dir in dirs:
-            p = os.path.join(dir, cmds[1])
-            if shutil.which(p):
-                print(f"{cmds[1]} is {p}")
-                return
-    sys.stdout.write(f"{cmds[1]}: not found\n")   
+        exe = search_executable(cmd)
+        if exe:
+            print(f"{cmd} is {exe}")
+            return
+    sys.stdout.write(f"{cmd}: not found\n")   
 
 if __name__ == "__main__":
     main()
