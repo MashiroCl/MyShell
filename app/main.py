@@ -31,11 +31,12 @@ def execute_cmd(command):
         if not exe:
             sys.stdout.write(f"{command}: command not found\n")
         else:
-            options = None if len(cmds)<2 else cmds[1:]
-            if options:
-                subprocess.run([exe]+options)
-            else:
-                subprocess.run([exe])
+            subprocess.run(cmds)
+        #    options = None if len(cmds)<2 else cmds[1:]
+        #    if options:
+        #        subprocess.run([exe]+options)
+        #    else:
+        #        subprocess.run([exe])
 
             
 def search_executable(cmd)->str|None:
