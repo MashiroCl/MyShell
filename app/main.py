@@ -53,6 +53,9 @@ def cmd_type(cmd):
     sys.stdout.write(f"{cmd}: not found\n")   
 
 def cmd_cd(path):
+    if path[0]=="~":
+        home = os.getenv("HOME", "")
+        path = os.path.join(home, path[2:])
     if not os.path.exists(path):
         print(f"cd: {path}: No such file or directory")
         return
