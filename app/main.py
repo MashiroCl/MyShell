@@ -5,6 +5,9 @@ import subprocess
 
 cmds_builtin=["echo", "exit", "type"]
 
+
+
+
 def main():
     command=""
     while True:
@@ -20,6 +23,8 @@ def input_command():
     
 def execute_cmd(command):
     cmds = command.split()
+    if cmds[0] in builtin_cmds.keys:
+        builtin_cmds[cmds[0]](*cmds[1:])
     if cmds[0]=="echo":
         print(f"{command[5:]}")
     elif cmds[0]=="type":
@@ -58,6 +63,16 @@ def cmd_type(cmd):
             print(f"{cmd} is {exe}")
             return
     sys.stdout.write(f"{cmd}: not found\n")   
+
+
+builtin_cmds = {
+    "exit": lambda exit_code:sys.exit(exit_code),
+    "echo": lambda *args: print(" ".join(args)),
+    "type": cmd_type,
+    "pwd": lambda: print(os.getcwd())
+}
+
+
 
 if __name__ == "__main__":
     main()
