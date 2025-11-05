@@ -3,7 +3,7 @@ import os
 import shutil
 import subprocess
 
-cmds_builtin=["echo", "exit", "type"]
+# cmds_builtin=["echo", "exit", "type"]
 
 
 
@@ -23,27 +23,15 @@ def input_command():
     
 def execute_cmd(command):
     cmds = command.split()
-    if cmds[0] in builtin_cmds.keys:
+    if cmds[0] in builtin_cmds.keys():
         builtin_cmds[cmds[0]](*cmds[1:])
-    if cmds[0]=="echo":
-        print(f"{command[5:]}")
-    elif cmds[0]=="type":
-        cmd_type(cmd=cmds[1])
-    elif cmds[0]=="exit":
-           sys.exit(0)
     else: 
         exe = search_executable(cmds[0])
         if not exe:
             sys.stdout.write(f"{command}: command not found\n")
         else:
             subprocess.run(cmds)
-        #    options = None if len(cmds)<2 else cmds[1:]
-        #    if options:
-        #        subprocess.run([exe]+options)
-        #    else:
-        #        subprocess.run([exe])
-
-            
+                
 def search_executable(cmd)->str|None:
     dirs = os.getenv("PATH", "").split(os.pathsep)
     for dir in dirs:
@@ -54,7 +42,7 @@ def search_executable(cmd)->str|None:
 
 
 def cmd_type(cmd):
-    if cmd in cmds_builtin:
+    if cmd in builtin_cmds.keys():
         print(f"{cmd} is a shell builtin")
         return
     else:
