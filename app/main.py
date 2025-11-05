@@ -54,7 +54,7 @@ def cmd_type(cmd):
 
 
 builtin_cmds = {
-    "exit": lambda exit_code: sys.exit(exit_code),
+    "exit": lambda *_: sys.exit(0),
     "echo": lambda *args: print(" ".join(args)),
     "type": cmd_type,
     "pwd": lambda: print(os.getcwd())
