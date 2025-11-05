@@ -52,12 +52,19 @@ def cmd_type(cmd):
             return
     sys.stdout.write(f"{cmd}: not found\n")   
 
+def cmd_cd(path):
+    if not os.path.exists(path):
+        print(f"cd: {path}: No such file or directory")
+        return
+    os.chdir(path)
 
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
     "echo": lambda *args: print(" ".join(args)),
     "type": cmd_type,
-    "pwd": lambda: print(os.getcwd())
+    "pwd": lambda: print(os.getcwd()),
+    "cd": lambda path: cmd_cd(path),
+
 }
 
 
