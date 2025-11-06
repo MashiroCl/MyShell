@@ -2,8 +2,7 @@ import sys
 import os
 import shutil
 import subprocess
-
-# cmds_builtin=["echo", "exit", "type"]
+import shlex
 
 
 
@@ -12,9 +11,8 @@ def main():
     command=""
     while True:
         command = input_command()
-        
-        execute_cmd(command)
-    # sys.stdout.flush()
+        if command:
+            execute_cmd(command)
 
 def input_command():
     sys.stdout.write("$ ")
@@ -22,7 +20,7 @@ def input_command():
     return command
     
 def execute_cmd(command):
-    cmds = command.split()
+    cmds = shlex.split(command)
     if cmds[0] in builtin_cmds.keys():
         builtin_cmds[cmds[0]](*cmds[1:])
     else: 
@@ -60,6 +58,7 @@ def cmd_cd(path):
         print(f"cd: {path}: No such file or directory")
         return
     os.chdir(path)
+
 
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
