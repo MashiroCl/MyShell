@@ -1,34 +1,61 @@
 import sys
 import os
+import re
 import shutil
 import subprocess
 import shlex
 
+class Command:
+    def __init__(self, command:str):
+        self.str_cmd = command
+        cmds = shlex.split(command)
+        self.cmd = cmds[0]
+        self.redirect_type , self.redirect_target = self._load_redirect(cmds)
+        self.options = self._load_options(cmds)
 
+    def _load_redirect(self, cmds):
+        redirect_type, redirect_target = None, None
+        redirect_pattern = re.compile(r'^(?:\d)?(?:>>?|<)$')
+        for i, token in enumerate(cmds):
+            if redirect_pattern.match(token):
+                redirect_type, redirect_target = token, cmds[i+1:]
+                break
+        return redirect_type, redirect_target
+
+    def _load_options(self, cmds):
+        options = []
+        if len(cmds)>1:
+            if self.redirect_type:
+                options = cmds[1:-2] 
+            else:
+                options = cmds[1:]
+        return options
 
 
 def main():
-    command=""
     while True:
-        command = input_command()
-        if command:
-            execute_cmd(command)
+        raw_input = input_command()
+        if raw_input:
+            command = Command(raw_input)
+        execute_cmd(command)
+
 
 def input_command():
     sys.stdout.write("$ ")
     command = sys.stdin.readline().rstrip("\n")
     return command
     
-def execute_cmd(command):
-    cmds = shlex.split(command)
-    if cmds[0] in builtin_cmds.keys():
-        builtin_cmds[cmds[0]](*cmds[1:])
+def execute_cmd(command:Command):
+    if command.cmd in builtin_cmds.keys():
+        output = builtin_cmds[command.cmd](*command.options)
+        if command.redirect_type:
+            redirect(output, *command.redirect_target)
     else: 
-        exe = search_executable(cmds[0])
+        exe = search_executable(command.cmd)
         if not exe:
             sys.stdout.write(f"{command}: command not found\n")
         else:
-            subprocess.run(cmds)
+            subprocess.run(command.str_cmd)
                 
 def search_executable(cmd)->str|None:
     dirs = os.getenv("PATH", "").split(os.pathsep)
@@ -59,10 +86,17 @@ def cmd_cd(path):
         return
     os.chdir(path)
 
+def redirect(content, des_path):
+    if not os.path.exists(des_path):
+        print(f"{des_path}: No such file or directory")
+        return
+    with open(des_path,"w") as f:
+        f.write(content)
+
 
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
-    "echo": lambda *args: print(" ".join(args)),
+    "echo": lambda *args: " ".join(args),
     "type": cmd_type,
     "pwd": lambda: print(os.getcwd()),
     "cd": lambda path: cmd_cd(path),
