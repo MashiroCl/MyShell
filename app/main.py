@@ -57,7 +57,9 @@ def execute_cmd(command:Command):
         else:
             try:
                 output = subprocess.run(command.str_cmd, shell=True, capture_output=True, text=True)
-                print(output.stdout)
+                print(output.stdout, end="")
+                if command.cmd=="cat" and not output.stdout.endswith("\n"):
+                    print()
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
