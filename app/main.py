@@ -58,7 +58,8 @@ def execute_cmd(command:Command):
             try:
                 output = subprocess.run(command.str_cmd, shell=True, capture_output=True, text=True)
                 print(output.stdout, end="")
-                if command.cmd=="cat" and not output.stdout.endswith("\n"):
+                print(output.stderr, end="")
+                if command.cmd=="cat" and not output.stderr and not output.stdout.endswith("\n"):
                     print()
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
