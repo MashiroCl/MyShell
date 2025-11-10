@@ -46,6 +46,7 @@ def input_command():
     return command
     
 def execute_cmd(command:Command):
+    output = None
     if command.cmd in builtin_cmds.keys():
         output = builtin_cmds[command.cmd](*command.options)
         if command.redirect_type:
@@ -53,10 +54,14 @@ def execute_cmd(command:Command):
     else: 
         exe = search_executable(command.cmd)
         if not exe:
-            sys.stdout.write(f"{command}: command not found\n")
+            sys.stdout.write(f"{command.cmd}: command not found\n")
         else:
-            subprocess.run(command.str_cmd)
-                
+            try:
+                print(command.str_cmd)
+                subprocess.run(command.str_cmd, shell=True)
+            except FileNotFoundError as e:
+                cmd_err = e.filename.split()
+                print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
 def search_executable(cmd)->str|None:
     dirs = os.getenv("PATH", "").split(os.pathsep)
     for dir in dirs:
