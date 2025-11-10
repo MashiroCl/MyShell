@@ -57,7 +57,6 @@ def execute_cmd(command:Command):
             sys.stdout.write(f"{command.cmd}: command not found\n")
         else:
             try:
-                print(command.str_cmd)
                 subprocess.run(command.str_cmd, shell=True)
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
