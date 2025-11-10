@@ -91,9 +91,9 @@ def cmd_cd(path):
     os.chdir(path)
 
 def redirect(content, cmd, des_path):
-    if not os.path.exists(des_path):
-        print(f"{cmd}: {des_path}: No such file or directory")
-        return
+    # if not os.path.exists(des_path):
+    #     print(f"{cmd}: {des_path}: No such file or directory")
+    #     return
     with open(des_path,"w") as f:
         f.write(content)
 
