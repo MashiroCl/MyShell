@@ -41,7 +41,7 @@ def main():
 
 
 def input_command():
-    sys.stdout.write("$ ")
+    print("$", end=" ")
     command = sys.stdin.readline().rstrip("\n")
     return command
     
