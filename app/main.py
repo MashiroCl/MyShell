@@ -49,7 +49,7 @@ def execute_cmd(command:Command):
     if command.cmd in builtin_cmds.keys():
         output = builtin_cmds[command.cmd](*command.options)
         if command.redirect_type:
-            redirect(output, *command.redirect_target)
+            redirect(output, command.cmd, *command.redirect_target)
     else: 
         exe = search_executable(command.cmd)
         if not exe:
@@ -86,9 +86,9 @@ def cmd_cd(path):
         return
     os.chdir(path)
 
-def redirect(content, des_path):
+def redirect(content, cmd, des_path):
     if not os.path.exists(des_path):
-        print(f"{des_path}: No such file or directory")
+        print(f"{cmd}: {des_path}: No such file or directory")
         return
     with open(des_path,"w") as f:
         f.write(content)
