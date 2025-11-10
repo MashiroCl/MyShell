@@ -50,6 +50,8 @@ def execute_cmd(command:Command):
         output = builtin_cmds[command.cmd](*command.options)
         if command.redirect_type:
             redirect(output, command.cmd, *command.redirect_target)
+        elif output:
+            print(output)
     else: 
         exe = search_executable(command.cmd)
         if not exe:
@@ -106,9 +108,8 @@ builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
     "echo": lambda *args: " ".join(args),
     "type": cmd_type,
-    "pwd": lambda: print(os.getcwd()),
+    "pwd": lambda: os.getcwd(),
     "cd": lambda path: cmd_cd(path),
-
 }
 
 
