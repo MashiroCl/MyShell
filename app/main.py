@@ -57,9 +57,11 @@ def execute_cmd(command:Command):
         else:
             try:
                 subprocess.run(command.str_cmd, shell=True)
+                print()
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
+
 def search_executable(cmd)->str|None:
     dirs = os.getenv("PATH", "").split(os.pathsep)
     for dir in dirs:
