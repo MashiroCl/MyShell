@@ -49,7 +49,7 @@ def execute_cmd(command:Command):
     if command.cmd in builtin_cmds.keys():
         output = builtin_cmds[command.cmd](*command.options)
         if command.redirect_type:
-            redirect(output, command.cmd, *command.redirect_target)
+            redirect(output, command, *command.redirect_target)
         elif output:
             print(output)
     else: 
@@ -61,7 +61,7 @@ def execute_cmd(command:Command):
                 output = subprocess.run(command.str_cmd, shell=True, capture_output=True, text=True)
                 print(output.stdout, end="")
                 print(output.stderr, end="")
-                if command.cmd=="cat" and not output.stderr and not output.stdout.endswith("\n"):
+                if command.cmd=="cat" and not output.stderr and not output.stdout.endswith("\n") and output.stdout:
                     print()
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
@@ -96,12 +96,13 @@ def cmd_cd(path):
         return
     os.chdir(path)
 
-def redirect(content, cmd, des_path):
-    # if not os.path.exists(des_path):
-    #     print(f"{cmd}: {des_path}: No such file or directory")
-    #     return
+def redirect(content, command, des_path):
+    output = content
+    if "2" in command.redirect_type:
+        output=""
     with open(des_path,"w") as f:
-        f.write(content)
+        if output:
+            f.write(output)
 
 
 builtin_cmds = {
