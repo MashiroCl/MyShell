@@ -99,6 +99,7 @@ def cmd_cd(path):
 def redirect(content, command, des_path):
     output = content
     if "2" in command.redirect_type:
+        print(output)
         output=""
     with open(des_path,"w") as f:
         if output:
