@@ -101,11 +101,19 @@ def redirect(content, command, des_path):
     if "2" in command.redirect_type:
         print(output)
         output=""
-    with open(des_path,"w") as f:
-        if output:
-            f.write(output)
+    if ">>" in command.redirect_type:
+        with open(des_path,"a") as f:
+                if output:
+                    f.write(output+"\n")
+    else:
+        with open(des_path,"w") as f:
+                if output:
+                    f.write(output+"\n")
 
 
+
+
+    
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
     "echo": lambda *args: " ".join(args),
