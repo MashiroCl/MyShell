@@ -4,6 +4,8 @@ import re
 import shutil
 import subprocess
 import shlex
+import readline
+import rlcompleter
 
 class Command:
     def __init__(self, command:str):
@@ -31,8 +33,18 @@ class Command:
                 options = cmds[1:]
         return options
 
+# Auto Completion
+def completer(text:str, state:int) -> str| None:
+    candidates = [cmd+" " for cmd in builtin_cmds if cmd.startswith(text)]
+    return candidates[state] if state < len(candidates) else None
+
 
 def main():
+    # Set Tab auto completion
+    readline.set_completer(completer)
+    readline.parse_and_bind("tab: complete")
+
+    # load command
     while True:
         raw_input = input_command()
         if raw_input:
