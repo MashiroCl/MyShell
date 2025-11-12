@@ -59,7 +59,7 @@ def completer(text:str, state:int) -> str| None:
         return candidates[state] if state < len(candidates) else None
 
     # exes
-    exes  = [name+" " for name in get_exes_starting_with(text)]
+    exes  = [name for name in get_exes_starting_with(text)]
     return exes[state] if state < len(exes) else None
 
 
