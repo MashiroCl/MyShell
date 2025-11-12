@@ -60,6 +60,8 @@ def completer(text:str, state:int) -> str| None:
 
     # exes
     exes  = [name for name in get_exes_starting_with(text)]
+    if len(exes)==1:
+        exes = [exes[0]+" "]
     return exes[state] if state < len(exes) else None
 
 
