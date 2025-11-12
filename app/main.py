@@ -33,10 +33,34 @@ class Command:
                 options = cmds[1:]
         return options
 
+def get_exes_starting_with(prefix:str):
+    found = set()
+    for p in get_path_dirs():
+        if not p:
+            continue
+        try:
+            for name in os.listdir(p):
+                if not name.startswith(prefix):
+                    continue
+                full = os.path.join(p, name)
+                if os.path.isfile(full) and os.access(full, os.X_OK):
+                    found.add(name)
+        except FileNotFoundError:
+            continue
+        except PermissionError:
+            continue
+    return sorted(found)
+
 # Auto Completion
 def completer(text:str, state:int) -> str| None:
+    # built-in
     candidates = [cmd+" " for cmd in builtin_cmds if cmd.startswith(text)]
-    return candidates[state] if state < len(candidates) else None
+    if candidates:
+        return candidates[state] if state < len(candidates) else None
+
+    # exes
+    exes  = [name+" " for name in get_exes_starting_with(text)]
+    return exes[state] if state < len(exes) else None
 
 
 def main():
@@ -79,10 +103,14 @@ def execute_cmd(command:Command):
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
 
-def search_executable(cmd)->str|None:
+def get_path_dirs()->list[str]:
     dirs = os.getenv("PATH", "").split(os.pathsep)
+    return dirs
+
+def search_executable(exe)->str|None:
+    dirs = get_path_dirs()
     for dir in dirs:
-        p = os.path.join(dir, cmd)
+        p = os.path.join(dir, exe)
         if shutil.which(p):
             return p
     return None
