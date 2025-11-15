@@ -5,7 +5,8 @@ import shutil
 import subprocess
 import shlex
 import readline
-import rlcompleter
+import selectors
+import time
 
 class Command:
     def __init__(self, command:str):
@@ -96,11 +97,13 @@ def execute_cmd(command:Command):
             sys.stdout.write(f"{command.cmd}: command not found\n")
         else:
             try:
-                output = subprocess.run(command.str_cmd, shell=True, capture_output=True, text=True)
-                print(output.stdout, end="")
-                print(output.stderr, end="")
-                if command.cmd=="cat" and not output.stderr and not output.stdout.endswith("\n") and output.stdout:
-                    print()
+                p = subprocess.Popen(command.str_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=0) 
+                returncode = p.poll()
+                while returncode is None:
+                    line = p.stdout.readline()
+                    returncode = p.poll()
+                    line = line.strip()
+                    print(line)
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
