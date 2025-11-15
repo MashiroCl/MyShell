@@ -162,7 +162,6 @@ def redirect(content, command, des_path):
 
 
 def handle_echo(*args):
-    res = ""
     if args: 
         if  args[0]=="-e":
             return bytes(" ".join(args[1:])+"\n", "utf-8").decode("unicode_escape")
