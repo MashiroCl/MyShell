@@ -103,9 +103,13 @@ def execute_cmd(command:Command):
                 p = subprocess.Popen(command.str_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=0) 
                 returncode = p.poll()
                 while returncode is None:
-                    line = p.stdout.readline()
+                    stdout_line = p.stdout.readline()
+                    stderr_line = p.stderr.readline()
                     returncode = p.poll()
-                    print(line, end="")
+                    if stdout_line:
+                        print(stdout_line, end="")
+                    if stderr_line:
+                        print(stderr_line, end="")
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
