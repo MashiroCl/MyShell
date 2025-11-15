@@ -155,13 +155,10 @@ def redirect(content, command, des_path):
                 if output:
                     f.write(output+"\n")
 
-
-
-
     
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
-    "echo": lambda *args: " ".join(args),
+    "echo": lambda *args: bytes(" ".join(args[1:]), "utf-8").decode("unicode_escape") if args and args[0]=="-e" else " ".join(args),
     "type": cmd_type,
     "pwd": lambda: os.getcwd(),
     "cd": lambda path: cmd_cd(path),
