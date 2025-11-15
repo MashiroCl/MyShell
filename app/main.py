@@ -73,10 +73,13 @@ def main():
 
     # load command
     while True:
-        raw_input = input_command()
-        if raw_input:
-            command = Command(raw_input)
-        execute_cmd(command)
+        try:
+            raw_input = input_command()
+            if raw_input:
+                command = Command(raw_input)
+            execute_cmd(command)
+        except KeyboardInterrupt as e:
+            exit(0)
 
 
 def input_command():
@@ -102,8 +105,7 @@ def execute_cmd(command:Command):
                 while returncode is None:
                     line = p.stdout.readline()
                     returncode = p.poll()
-                    line = line.strip()
-                    print(line)
+                    print(line, end="")
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
