@@ -5,7 +5,6 @@ import shutil
 import subprocess
 import shlex
 import readline
-import selectors
 
 class Command:
     def __init__(self, command:str):
