@@ -92,7 +92,7 @@ def execute_cmd(command:Command):
         if command.redirect_type:
             redirect(output, command, *command.redirect_target)
         elif output:
-            print(output)
+            print(output, end="")
     else: 
         exe = search_executable(command.cmd)
         if not exe:
@@ -150,21 +150,34 @@ def cmd_cd(path):
 def redirect(content, command, des_path):
     output = content
     if "2" in command.redirect_type:
-        print(output)
+        print(output, end="")
         output=""
     if ">>" in command.redirect_type:
         with open(des_path,"a") as f:
                 if output:
-                    f.write(output+"\n")
+                    f.write(output)
     else:
         with open(des_path,"w") as f:
                 if output:
-                    f.write(output+"\n")
+                    f.write(output)
+
+
+def handle_echo(*args):
+    res = ""
+    if args: 
+        if  args[0]=="-e":
+            return bytes(" ".join(args[1:])+"\n", "utf-8").decode("unicode_escape")
+        elif args[0]=="-n": 
+            return " ".join(args[1:]) 
+        else:
+            return " ".join(args)+"\n"
+
+    return lambda *args: bytes(" ".join(args[1:]), "utf-8").decode("unicode_escape") if args and args[0]=="-e" else " ".join(args),
 
     
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
-    "echo": lambda *args: bytes(" ".join(args[1:]), "utf-8").decode("unicode_escape") if args and args[0]=="-e" else " ".join(args),
+    "echo": handle_echo,
     "type": cmd_type,
     "pwd": lambda: os.getcwd(),
     "cd": lambda path: cmd_cd(path),
