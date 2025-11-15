@@ -6,7 +6,6 @@ import subprocess
 import shlex
 import readline
 import selectors
-import time
 
 class Command:
     def __init__(self, command:str):
@@ -104,12 +103,13 @@ def execute_cmd(command:Command):
                 returncode = p.poll()
                 while returncode is None:
                     stdout_line = p.stdout.readline()
-                    stderr_line = p.stderr.readline()
                     returncode = p.poll()
                     if stdout_line:
                         print(stdout_line, end="")
-                    if stderr_line:
-                        print(stderr_line, end="")
+                    else:
+                        stderr_line = p.stderr.readline()
+                        if stderr_line:
+                            print(stderr_line, end="")
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
