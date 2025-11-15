@@ -178,7 +178,7 @@ builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
     "echo": handle_echo,
     "type": cmd_type,
-    "pwd": lambda: os.getcwd(),
+    "pwd": lambda: os.getcwd()+"\n",
     "cd": lambda path: cmd_cd(path),
 }
 
