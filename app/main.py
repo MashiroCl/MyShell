@@ -98,17 +98,13 @@ def execute_cmd(command:Command):
             sys.stdout.write(f"{command.cmd}: command not found\n")
         else:
             try:
-                p = subprocess.Popen(command.str_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=0) 
+                p = subprocess.Popen(command.str_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=0) 
                 returncode = p.poll()
                 while returncode is None:
                     stdout_line = p.stdout.readline()
                     returncode = p.poll()
                     if stdout_line:
                         print(stdout_line, end="")
-                    else:
-                        stderr_line = p.stderr.readline()
-                        if stderr_line:
-                            print(stderr_line, end="")
             except FileNotFoundError as e:
                 cmd_err = e.filename.split()
                 print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
