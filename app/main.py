@@ -25,24 +25,6 @@ class Command:
                 break
         return redirect_type, redirect_target
         
-    # def _load_redirect(self, command):
-    #     redirect_type, redirect_target, redirect_index = None, None, (-1, -1)
-    #     redirect_pattern = re.compile(r'^(?:\d)?(?:>>?|<)$')
-    #     m = redirect_pattern.search(command)
-    #     if not m:
-    #         return redirect_type, redirect_target, redirect_index
-    #     redirect_type = command[m.span()[0]:m.span()[1]] 
-    #     redirect_target = command[m.span()[1]:]
-    #     redirect_index = m.span()
-    #     return redirect_type, redirect_target, redirect_index
-    
-    # def _load_pipe(self, command):
-    #     pipe_pattern = re.compile(r'\s+\|\s+')
-    #     m =  pipe_pattern.search(command)
-    #     if not m:
-    #         return (-1, -1)
-    #     return m.span()
-    
     def _load_pipe(self, cmds):
         pipe_pattern = re.compile(r'^\|$')
         for i, token in enumerate(cmds):
