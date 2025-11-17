@@ -111,7 +111,39 @@ def execute_cmd(command:Command, previous_proc_output:str):
         execute_3rd_cmd(command, previous_proc_output)
 
 
-def execute_3rd_cmd(command: Command, previous_proc_output:str):
+def execute_3rd_cmd(command: Command, previous_proc_output: str):
+    exe = search_executable(command.cmd)
+    if not exe:
+        sys.stdout.write(f"{command.cmd}: command not found\n")
+    else:
+        try:
+            stdin_stream = None
+            if previous_proc_output:
+                r, w = os.pipe()
+                os.write(w, previous_proc_output.encode())
+                os.close(w)
+                stdin_stream = os.fdopen(r, "r")
+
+            p = subprocess.Popen(
+                command.str_cmd, 
+                shell=True, 
+                stdin=stdin_stream, 
+                stdout=subprocess.PIPE, 
+                stderr=subprocess.STDOUT, 
+                text=True
+            )
+
+            if p.stdout:
+                for line in p.stdout:
+                    print(line, end="")
+            
+            p.wait() 
+
+        except FileNotFoundError as e:
+            cmd_err = e.filename.split()
+            print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
+
+def execute_3rd_cmd_old(command: Command, previous_proc_output:str):
     exe = search_executable(command.cmd)
     if not exe:
         sys.stdout.write(f"{command.cmd}: command not found\n")
