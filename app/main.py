@@ -10,8 +10,10 @@ class Command:
     def __init__(self, command:str):
         self.str_cmd = command
         cmds = shlex.split(command)
+        self.cmds = cmds
         self.cmd = cmds[0]
         self.redirect_type , self.redirect_target = self._load_redirect(cmds)
+        self.pipe_index = self._load_pipe(cmds) 
         self.options = self._load_options(cmds)
 
     def _load_redirect(self, cmds):
@@ -22,15 +24,43 @@ class Command:
                 redirect_type, redirect_target = token, cmds[i+1:]
                 break
         return redirect_type, redirect_target
+        
+    # def _load_redirect(self, command):
+    #     redirect_type, redirect_target, redirect_index = None, None, (-1, -1)
+    #     redirect_pattern = re.compile(r'^(?:\d)?(?:>>?|<)$')
+    #     m = redirect_pattern.search(command)
+    #     if not m:
+    #         return redirect_type, redirect_target, redirect_index
+    #     redirect_type = command[m.span()[0]:m.span()[1]] 
+    #     redirect_target = command[m.span()[1]:]
+    #     redirect_index = m.span()
+    #     return redirect_type, redirect_target, redirect_index
+    
+    # def _load_pipe(self, command):
+    #     pipe_pattern = re.compile(r'\s+\|\s+')
+    #     m =  pipe_pattern.search(command)
+    #     if not m:
+    #         return (-1, -1)
+    #     return m.span()
+    
+    def _load_pipe(self, cmds):
+        pipe_pattern = re.compile(r'^\|$')
+        for i, token in enumerate(cmds):
+            if pipe_pattern.match(token):
+                return i
+        return -1
 
     def _load_options(self, cmds):
         options = []
         if len(cmds)>1:
-            if self.redirect_type:
+            if self.pipe_index!=-1:
+                options = cmds[1:self.pipe_index]
+            elif self.redirect_type:
                 options = cmds[1:-2] 
             else:
                 options = cmds[1:]
         return options
+
 
 def get_exes_starting_with(prefix:str):
     found = set()
@@ -75,7 +105,7 @@ def main():
             raw_input = input_command()
             if raw_input:
                 command = Command(raw_input)
-            execute_cmd(command)
+            execute_cmd(command, None)
         except KeyboardInterrupt as e:
             exit(0)
 
@@ -84,30 +114,48 @@ def input_command():
     command = input("$ ")
     return command
     
-def execute_cmd(command:Command):
+
+def execute_cmd(command:Command, previous_proc_output:str):
     output = None
     if command.cmd in builtin_cmds.keys():
         output = builtin_cmds[command.cmd](*command.options)
-        if command.redirect_type:
+        if command.pipe_index!=-1:
+            execute_cmd(Command(" ".join(command.cmds[command.pipe_index+1:])), output)
+        elif command.redirect_type:
             redirect(output, command, *command.redirect_target)
         elif output:
             print(output, end="")
     else: 
-        exe = search_executable(command.cmd)
-        if not exe:
-            sys.stdout.write(f"{command.cmd}: command not found\n")
-        else:
-            try:
-                p = subprocess.Popen(command.str_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=0) 
+        execute_3rd_cmd(command, previous_proc_output)
+
+
+def execute_3rd_cmd(command: Command, previous_proc_output:str):
+    exe = search_executable(command.cmd)
+    if not exe:
+        sys.stdout.write(f"{command.cmd}: command not found\n")
+    else:
+        try:
+            r = None
+            stdin = None
+            if previous_proc_output:
+                r,w = os.pipe()
+                os.write(w, previous_proc_output.encode())
+                os.close(w)
+                stdin = os.fdopen(r, "r")
+
+            p = subprocess.Popen(command.str_cmd, shell=True,stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=0) 
+
+            returncode = p.poll()
+            while returncode is None:
+                stdout_line = p.stdout.readline()
                 returncode = p.poll()
-                while returncode is None:
-                    stdout_line = p.stdout.readline()
-                    returncode = p.poll()
-                    if stdout_line:
-                        print(stdout_line, end="")
-            except FileNotFoundError as e:
-                cmd_err = e.filename.split()
-                print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
+                if stdout_line:
+                    print(stdout_line, end="")
+        except FileNotFoundError as e:
+            cmd_err = e.filename.split()
+            print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
+
+
 
 def get_path_dirs()->list[str]:
     dirs = os.getenv("PATH", "").split(os.pathsep)
@@ -166,8 +214,7 @@ def handle_echo(*args):
         else:
             return " ".join(args)+"\n"
 
-    return lambda *args: bytes(" ".join(args[1:]), "utf-8").decode("unicode_escape") if args and args[0]=="-e" else " ".join(args),
-
+    return ""
     
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
