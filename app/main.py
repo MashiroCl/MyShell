@@ -199,19 +199,21 @@ def cmd_history_cache(*args):
     start_index = 0
     if len(args)==0:
         data = HISTORY_CACHE
+        for i in range(len(data)):
+            print(f"    {i+start_index+1} {data[i]}", end="")
     elif args[0].isdigit():
         n = int(args[0])
         lines = HISTORY_CACHE
         n = min(n, len(lines))
         data = lines[len(lines)-n:]
         start_index = len(lines)-n
+        for i in range(len(data)):
+            print(f"    {i+start_index+1} {data[i]}", end="")
     elif args[0]=="-r":
         with open(args[1], "r") as f:
             lines = f.readlines()
         HISTORY_CACHE+=lines
         data = HISTORY_CACHE
-    for i in range(len(data)):
-        print(f"    {i+start_index+1} {data[i]}", end="")
  
     
 def write_to_history_file(s: str):
