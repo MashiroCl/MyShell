@@ -6,6 +6,9 @@ import subprocess
 import shlex
 import readline
 
+HISTORY_CACHE = []
+
+
 class Command:
     def __init__(self, command:str):
         self.str_cmd = command
@@ -85,7 +88,7 @@ def main():
     while True:
         try:
             raw_input = input_command()
-            write_to_history(raw_input)
+            write_to_history_cache(raw_input)
             if raw_input:
                 command = Command(raw_input)
             execute_cmd(command, None)
@@ -188,13 +191,30 @@ def cmd_history(n:int=100):
     data = lines[len(lines)-n:]
     for i in range(n):
         print(f"    {i+len(lines)-n+1} {data[i]}", end="")
+
+def cmd_history_cache(n:int=100):
+    if not isinstance(n, int):
+        n = int(n)
+    lines = HISTORY_CACHE
+    n = min(n, len(lines))
+    data = lines[len(lines)-n:]
+    for i in range(n):
+        print(f"    {i+len(lines)-n+1} {data[i]}", end="")
+ 
     
-def write_to_history(s: str):
+def write_to_history_file(s: str):
     with open("./history", "a") as f:
         if s.endswith("\n"):
             f.write(s)
         else:
             f.write(s+"\n")
+
+def write_to_history_cache(s: str):
+    if s.endswith("\n"):
+        HISTORY_CACHE.append(s)
+    else:
+        HISTORY_CACHE.append(s+"\n")
+
 
 def redirect(content, command, des_path):
     output = content
@@ -228,7 +248,7 @@ builtin_cmds = {
     "type": cmd_type,
     "pwd": lambda: os.getcwd()+"\n",
     "cd": lambda path: cmd_cd(path),
-    "history": cmd_history,
+    "history": cmd_history_cache,
 }
 
 
