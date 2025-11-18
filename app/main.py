@@ -85,6 +85,7 @@ def main():
     while True:
         try:
             raw_input = input_command()
+            write_to_history(raw_input)
             if raw_input:
                 command = Command(raw_input)
             execute_cmd(command, None)
@@ -179,7 +180,17 @@ def cmd_cd(path):
     os.chdir(path)
 
 def cmd_history():
-    pass
+    with open("./history", "r") as f:
+        lines = f.readlines()
+    for i in range(len(lines)):
+        print(f"    {i+1} {lines[i]}", end="")
+    
+def write_to_history(s: str):
+    with open("./history", "a") as f:
+        if s.endswith("\n"):
+            f.write(s)
+        else:
+            f.write(s+"\n")
 
 def redirect(content, command, des_path):
     output = content
