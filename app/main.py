@@ -182,8 +182,10 @@ def cmd_cd(path):
         return
     os.chdir(path)
 
-def cmd_history(n:int=100):
-    if not isinstance(n, int):
+def cmd_history(arg=None):
+    if arg == "-r":
+        pass
+    elif arg.isdigit():
         n = int(n)
     with open("./history", "r") as f:
         lines = f.readlines()
@@ -192,14 +194,24 @@ def cmd_history(n:int=100):
     for i in range(n):
         print(f"    {i+len(lines)-n+1} {data[i]}", end="")
 
-def cmd_history_cache(n:int=100):
-    if not isinstance(n, int):
-        n = int(n)
-    lines = HISTORY_CACHE
-    n = min(n, len(lines))
-    data = lines[len(lines)-n:]
-    for i in range(n):
-        print(f"    {i+len(lines)-n+1} {data[i]}", end="")
+def cmd_history_cache(*args):
+    global HISTORY_CACHE
+    start_index = 0
+    if len(args)==0:
+        data = HISTORY_CACHE
+    elif args[0].isdigit():
+        n = int(args[0])
+        lines = HISTORY_CACHE
+        n = min(n, len(lines))
+        data = lines[len(lines)-n:]
+        start_index = len(lines)-n
+    elif args[0]=="-r":
+        with open(args[1], "r") as f:
+            lines = f.readlines()
+        HISTORY_CACHE+=lines
+        data = HISTORY_CACHE
+    for i in range(len(data)):
+        print(f"    {i+start_index+1} {data[i]}", end="")
  
     
 def write_to_history_file(s: str):
@@ -231,7 +243,7 @@ def redirect(content, command, des_path):
                     f.write(output)
 
 
-def handle_echo(*args):
+def cmd_echo(*args):
     if args: 
         if  args[0]=="-e":
             return bytes(" ".join(args[1:])+"\n", "utf-8").decode("unicode_escape")
@@ -244,7 +256,7 @@ def handle_echo(*args):
     
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
-    "echo": handle_echo,
+    "echo": cmd_echo,
     "type": cmd_type,
     "pwd": lambda: os.getcwd()+"\n",
     "cd": lambda path: cmd_cd(path),
