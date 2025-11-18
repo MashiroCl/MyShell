@@ -184,9 +184,10 @@ def cmd_history(n:int=100):
         n = int(n)
     with open("./history", "r") as f:
         lines = f.readlines()
-    buf = min(n, len(lines))
-    for i in range(buf):
-        print(f"    {i+1} {lines[i]}", end="")
+    n = min(n, len(lines))
+    data = lines[len(lines)-n:]
+    for i in range(n):
+        print(f"    {i+len(lines)-n+1} {data[i]}", end="")
     
 def write_to_history(s: str):
     with open("./history", "a") as f:
