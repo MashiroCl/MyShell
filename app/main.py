@@ -179,10 +179,13 @@ def cmd_cd(path):
         return
     os.chdir(path)
 
-def cmd_history():
+def cmd_history(n:int=100):
+    if not isinstance(n, int):
+        n = int(n)
     with open("./history", "r") as f:
         lines = f.readlines()
-    for i in range(len(lines)):
+    buf = min(n, len(lines))
+    for i in range(buf):
         print(f"    {i+1} {lines[i]}", end="")
     
 def write_to_history(s: str):
