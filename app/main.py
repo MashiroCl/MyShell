@@ -143,32 +143,6 @@ def execute_3rd_cmd(command: Command, previous_proc_output: str):
             cmd_err = e.filename.split()
             print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
 
-def execute_3rd_cmd_old(command: Command, previous_proc_output:str):
-    exe = search_executable(command.cmd)
-    if not exe:
-        sys.stdout.write(f"{command.cmd}: command not found\n")
-    else:
-        try:
-            r = None
-            stdin = None
-            if previous_proc_output:
-                r,w = os.pipe()
-                os.write(w, previous_proc_output.encode())
-                os.close(w)
-                stdin = os.fdopen(r, "r")
-
-            p = subprocess.Popen(command.str_cmd, shell=True,stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=0) 
-
-            returncode = p.poll()
-            while returncode is None:
-                stdout_line = p.stdout.readline()
-                returncode = p.poll()
-                if stdout_line:
-                    print(stdout_line, end="")
-        except FileNotFoundError as e:
-            cmd_err = e.filename.split()
-            print(f"{cmd_err[0]}: {' '.join(cmd_err[1:])}: {e.strerror}")
-
 
 
 def get_path_dirs()->list[str]:
@@ -204,6 +178,9 @@ def cmd_cd(path):
         return
     os.chdir(path)
 
+def cmd_history():
+    pass
+
 def redirect(content, command, des_path):
     output = content
     if "2" in command.redirect_type:
@@ -236,6 +213,7 @@ builtin_cmds = {
     "type": cmd_type,
     "pwd": lambda: os.getcwd()+"\n",
     "cd": lambda path: cmd_cd(path),
+    "history": cmd_history,
 }
 
 
