@@ -214,6 +214,9 @@ def cmd_history_cache(*args):
             lines = f.readlines()
         HISTORY_CACHE+=lines
         data = HISTORY_CACHE
+    elif args[0]=="-w":
+        with open(args[1],"w") as f:
+            f.writelines(HISTORY_CACHE)
  
     
 def write_to_history_file(s: str):
