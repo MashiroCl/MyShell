@@ -266,7 +266,7 @@ def cmd_echo(*args):
 
     return ""
 
-def cmd_exit():
+def cmd_exit(*_):
     if HISTFILE:
         with open(HISTFILE, "w") as f:
             f.writelines(HISTORY_CACHE)
