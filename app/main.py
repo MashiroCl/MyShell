@@ -220,6 +220,7 @@ def cmd_history_cache(*args):
     elif args[0]=="-a":
         with open(args[1],"a") as f:
             f.writelines(HISTORY_CACHE)
+            HISTORY_CACHE=[]
  
     
 def write_to_history_file(s: str):
