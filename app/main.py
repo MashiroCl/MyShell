@@ -7,7 +7,10 @@ import shlex
 import readline
 
 HISTORY_CACHE = []
-
+HISFILE = os.getenv("HISFILE")
+if HISFILE:
+    with open(HISFILE,"r") as f:
+        HISTORY_CACHE = f.readlines()+HISTORY_CACHE
 
 class Command:
     def __init__(self, command:str):
