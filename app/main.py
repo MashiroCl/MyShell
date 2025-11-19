@@ -7,9 +7,9 @@ import shlex
 import readline
 
 HISTORY_CACHE = []
-HISFILE = os.getenv("HISFILE")
-if HISFILE:
-    with open(HISFILE,"r") as f:
+HISTFILE = os.getenv("HISTFILE")
+if HISTFILE:
+    with open(HISTFILE,"r") as f:
         HISTORY_CACHE = f.readlines()+HISTORY_CACHE
 
 class Command:
@@ -265,6 +265,10 @@ def cmd_echo(*args):
             return " ".join(args)+"\n"
 
     return ""
+
+# def cmd_exit():
+#     if HISTFILE:
+#         with open(HISTFILE, "")
     
 builtin_cmds = {
     "exit": lambda *_: sys.exit(0),
