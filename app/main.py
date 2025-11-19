@@ -266,12 +266,14 @@ def cmd_echo(*args):
 
     return ""
 
-# def cmd_exit():
-#     if HISTFILE:
-#         with open(HISTFILE, "")
+def cmd_exit():
+    if HISTFILE:
+        with open(HISTFILE, "w") as f:
+            f.writelines(HISTORY_CACHE)
+    sys.exit(0)
     
 builtin_cmds = {
-    "exit": lambda *_: sys.exit(0),
+    "exit": cmd_exit,
     "echo": cmd_echo,
     "type": cmd_type,
     "pwd": lambda: os.getcwd()+"\n",
